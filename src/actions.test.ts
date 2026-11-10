@@ -78,6 +78,59 @@ test('shuffle moves every tab to a random index', async () => {
   ).toBeTruthy()
 })
 
+test('shuffle never drops an ungrouped tab into a group', async () => {
+  // Simulated tab strip: U0 U1 [Ga Gb] U4 U5 [Gc] U7
+  const initial = [
+    { id: 0, groupId: -1 },
+    { id: 1, groupId: -1 },
+    { id: 2, groupId: 10 },
+    { id: 3, groupId: 10 },
+    { id: 4, groupId: -1 },
+    { id: 5, groupId: -1 },
+    { id: 6, groupId: 20 },
+    { id: 7, groupId: -1 },
+  ]
+
+  for (let run = 0; run < 50; run++) {
+    let strip = initial.map((tab) => ({ ...tab }))
+    const moveTo = (moving: typeof strip, index: number) => {
+      strip = strip.filter((tab) => !moving.includes(tab))
+      // Chrome adds a tab to a group when it lands between two tabs of that group
+      const [left, right] = [strip[index - 1], strip[index]]
+      if (left && right && left.groupId !== -1 && left.groupId === right.groupId) {
+        moving.forEach((tab) => (tab.groupId = left.groupId))
+      }
+      strip.splice(index, 0, ...moving)
+    }
+
+    // @ts-expect-error need to find a way to type this global
+    global.chrome = {
+      tabs: {
+        query: async () => strip.map((tab, index) => ({ ...tab, index })),
+        move: async (id: number, { index }: { index: number }) =>
+          moveTo(
+            strip.filter((tab) => tab.id === id),
+            index,
+          ),
+      },
+      tabGroups: {
+        move: async (groupId: number, { index }: { index: number }) =>
+          moveTo(
+            strip.filter((tab) => tab.groupId === groupId),
+            index,
+          ),
+      },
+    }
+
+    await shuffle()
+
+    // Groups keep their position and members, every other tab stays ungrouped
+    expect(strip.map((tab) => tab.groupId)).toEqual(initial.map((tab) => tab.groupId))
+    expect(strip.filter((tab) => tab.groupId !== -1).map((tab) => tab.id)).toEqual([2, 3, 6])
+    expect(strip.map((tab) => tab.id).sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+  }
+})
+
 test('merge should move all tabs to the first window', async () => {
   // @ts-expect-error need to find a way to type this global
   global.chrome = {

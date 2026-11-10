@@ -84,18 +84,25 @@ function showSnoozeNotification(tabTitle: string, wakeUpAtMs: number, count: num
 
 export async function shuffle() {
   const queryOptions = { pinned: false, currentWindow: true }
-  const tabs = await chrome.tabs.query(queryOptions)
+  const tabs = (await chrome.tabs.query(queryOptions)).sort((a, b) => a.index - b.index)
   const notGroupedTabs = tabs.filter((tab) => tab.groupId === -1)
-
-  // Absolute indices currently occupied by non-grouped tabs, ascending
-  const slots = notGroupedTabs.map((tab) => tab.index).sort((a, b) => a - b)
 
   // Shuffle which tab goes where
   const shuffled = [...notGroupedTabs].sort(() => Math.random() - 0.5)
 
-  // Assign left-to-right so earlier placements don't shift later target indices
-  for (let i = 0; i < shuffled.length; i++) {
-    await chrome.tabs.move(shuffled[i].id!, { index: slots[i] })
+  // Build the final layout left-to-right, one unit (ungrouped tab or whole group) at a time.
+  // Each unit is pulled from the not-yet-placed tabs on the right and inserted right after the
+  // placed ones, so a tab is never dropped between two tabs of a group (which would join it).
+  let next = 0
+  for (let i = 0; i < tabs.length;) {
+    const tab = tabs[i]
+    if (tab.groupId === -1) {
+      await chrome.tabs.move(shuffled[next++].id!, { index: tab.index })
+      i++
+    } else {
+      await chrome.tabGroups.move(tab.groupId, { index: tab.index })
+      while (i < tabs.length && tabs[i].groupId === tab.groupId) i++
+    }
   }
 }
 

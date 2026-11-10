@@ -6,7 +6,7 @@
     "default_title": "Click to shuffle",
     "default_popup": "popup.html"
   },
-  "permissions": ["alarms", "activeTab", "tabs", "storage", "scripting", "notifications"],
+  "permissions": ["alarms", "activeTab", "tabs", "tabGroups", "storage", "scripting", "notifications"],
   "background": {
     "service_worker": "background.js"
   },
