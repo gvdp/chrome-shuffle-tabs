@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.17.2](https://github.com/gvdp/chrome-shuffle-tabs/compare/v1.17.0...v1.17.2) (2026-12-05)
+
+### Bug Fixes
+
+- dont shuffle into groups ([cf3ca5e](https://github.com/gvdp/chrome-shuffle-tabs/commit/cf3ca5ef29ebd7b91fa1827aea4b7d4f1aed275b))
+
 ### [1.17.1](https://github.com/gvdp/chrome-shuffle-tabs/compare/v1.17.0...v1.17.1) (2026-11-10)
 
 ### Bug Fixes
