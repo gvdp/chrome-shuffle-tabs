@@ -56,7 +56,7 @@ Uses `chrome.storage.local`:
 
 ## Snooze Duration Logic
 
-Snooze duration scales exponentially based on how many times a URL has been snoozed: 15min → 30min → 60min → ... The count is tracked in `snoozedTabHistory`.
+Snooze duration scales exponentially based on how many times a URL has been snoozed: 15min → 30min → 60min → ..., capped at 24h. The count is tracked in `snoozedTabHistory`.
 
 ## Testing
 

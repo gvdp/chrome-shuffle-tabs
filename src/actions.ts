@@ -287,6 +287,7 @@ export async function snoozeATAb() {
 
       const MINUTE = 60 * 1000
       const START_INTERVAL = 15 * MINUTE
+      const MAX_SNOOZE_INTERVAL = 24 * 60 * MINUTE
       const TEN_DAYS = 10 * 24 * 60 * 60 * 1000
       const now = new Date().getTime()
 
@@ -304,16 +305,9 @@ export async function snoozeATAb() {
         // Get the number of times this tab has been snoozed before; site roots never back off
         const snoozeCount = isSiteRoot(url) ? 0 : snoozedTabHistory[url]?.count || 0
 
-        let wakeUpAt
-        if (snoozeCount === 0) {
-          // First snooze: 10 minutes from now
-          wakeUpAt = new Date().getTime() + START_INTERVAL
-        } else {
-          // Exponentially increase: 10 * 2^(snoozeCount)
-          wakeUpAt = new Date().getTime() + START_INTERVAL * Math.pow(2, snoozeCount)
-        }
-
-        wakeUpAt = Math.max(wakeUpAt, lastTabWakesAt)
+        // Exponentially increase: 15min * 2^(snoozeCount), capped at 24h
+        const interval = Math.min(START_INTERVAL * Math.pow(2, snoozeCount), MAX_SNOOZE_INTERVAL)
+        const wakeUpAt = Math.max(new Date().getTime() + interval, lastTabWakesAt)
 
         console.log(`Snoozing ${url} - snooze count: ${snoozeCount}, wake up at: ${wakeUpAt}`)
 

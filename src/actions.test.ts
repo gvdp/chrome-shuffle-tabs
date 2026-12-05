@@ -362,6 +362,13 @@ test('snoozeATAb backs off exponentially for URLs with a path', async () => {
   expect(snoozedTabHistory['https://example.com/a'].count).toBe(3)
 })
 
+test('snoozeATAb caps the snooze duration at 24 hours', async () => {
+  const { delay } = await snoozeATAbWithHistory('https://example.com/a', 20)
+
+  expect(delay).toBeGreaterThanOrEqual(24 * 60 * 60 * 1000)
+  expect(delay).toBeLessThan(24 * 60 * 60 * 1000 + 60 * 1000)
+})
+
 test('snoozeATAb snoozes site roots as if it is the first time', async () => {
   const { delay, snoozedTabHistory } = await snoozeATAbWithHistory('https://example.com/', 2)
 
